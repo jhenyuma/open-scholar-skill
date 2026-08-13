@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "locale": "zh-CN",
+  "release_status": "preview",
+  "generated_at_utc": "2026-08-13T06:32:08.436355+00:00",
+  "upstream_commit": "3fba05469bf7f2fecf38c939126733b49037ba09",
+  "overlay_commit": "74ce48ef9e8b613faf50398a115780df0a4e4405",
+  "localized_skills": [
+    "scholar-write",
+    "scholar-polish"
+  ],
+  "coverage": {
+    "localized_skills": 2,
+    "upstream_skills_at_base": 36,
+    "complete": false
+  },
+  "warning": "Preview release: 未本地化的 skills 仍保留上游英文版本。"
+}
