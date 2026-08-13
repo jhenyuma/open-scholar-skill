@@ -37,6 +37,7 @@ Parse:
 2. **File path**: path to the manuscript or section file to process
 3. **Intensity**: `light` (minimal touch) | `moderate` (default) | `aggressive` (heavy rewrite)
 4. **Target journal**: if specified, calibrate voice to that journal's conventions
+5. **Language**: `lang:zh` | `lang:en` | `中文` | `英文` — overrides project default; see `_shared/writing-language.md`
 
 If no file path is given, scan the most recent draft in `output/` via:
 ```bash
@@ -84,6 +85,36 @@ bash "${SCHOLAR_SKILL_DIR:-.}/scripts/gates/trace-coverage-check.sh" "${OUTPUT_R
 ```
 
 Privacy (C-01 / LOCAL_MODE): the trace carries aggregate metrics, verdicts, counts, and file refs ONLY — never raw data rows, verbatim quotes, or PII.
+
+### Resolve writing language
+
+```bash
+SKILL_DIR="${SCHOLAR_SKILL_DIR:-.}/.claude/skills"
+# ARGUMENTS must be set from $ARGUMENTS by the host before this block
+eval "$(cat "$SKILL_DIR/_shared/writing-language.md" | sed -n '/^```bash/,/^```/p' | sed '1d;$d')"
+bash "${SCHOLAR_SKILL_DIR:-.}/scripts/gates/emit-trace.sh" --skill scholar-polish --step "language_resolve" \
+  --reasoning "Select en vs zh polish bypass" \
+  --action "writing-language.md ARGUMENTS" \
+  --observation "WRITING_LANG=${WRITING_LANG} source=${WRITING_LANG_SOURCE}" --status ok
+```
+
+If `WRITING_LANG=zh`:
+
+```bash
+ZH_PROSE="${SKILL_DIR}/scholar-write/references/zh/prose-rules-zh.md"
+ZH_CITE="${SKILL_DIR}/scholar-write/references/zh/citation-display-zh.md"
+for F in "$ZH_PROSE" "$ZH_CITE"; do
+  if [ -f "$F" ]; then cat "$F"; else echo "[writing-language] zh_asset_missing: $F"; fi
+done
+```
+
+1. Load `scholar-write/references/zh/prose-rules-zh.md` (include §4 翻译腔/欧化句)
+2. Load `scholar-write/references/zh/citation-display-zh.md` — normalize 夹注/参考文献展示为《社会学研究》默认体例；**do not** invent citations
+3. Skip English-only tiny-topos that conflict (T-patterns keyed to Moreover/Furthermore/em-dash/English hedging stacks) unless an analogous Chinese abuse is listed in prose-rules-zh
+4. Prefer 黄超/李昂然 voice bullets when rewriting
+5. When rewriting, also fix translationese: 进行了/作出了、的的叠床、段首“此外/然而/因此”空转、虚指“值得注意的是”等（prose-rules-zh §4）
+
+If `WRITING_LANG=en`: existing catalog unchanged.
 
 ---
 

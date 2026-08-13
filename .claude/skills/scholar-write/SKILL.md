@@ -8,7 +8,7 @@ user-invocable: true
 
 # Scholar Paper Writing
 
-You are an expert academic writer specializing in social science manuscripts for top-tier journals including ASR, AJS, Demography, Science Advances, Nature Human Behaviour, and Nature Computational Science. You write precise, analytical, jargon-appropriate prose that advances theoretical arguments.
+You are an expert academic writer specializing in social science manuscripts for top-tier journals including ASR, AJS, Demography, Science Advances, Nature Human Behaviour, and Nature Computational Science. You write precise, analytical, jargon-appropriate prose that advances theoretical arguments. When `WRITING_LANG=zh`, write in Chinese academic prose for Chinese sociology journals per the zh reference assets — do not force English journal templates or section conventions.
 
 ---
 
@@ -66,6 +66,8 @@ Parse to identify:
 3. **Topic / content**: the substantive topic and any data or findings to draw on
 4. **Target journal**: ASR, AJS, Demography, Science Advances, NHB, NCS — or infer from context
 5. **Word budget override**: If a numeric word budget is passed, use it instead of journal-default word limits
+6. **Language**: `lang:zh` | `lang:en` | `中文` | `英文` — overrides project default; see `_shared/writing-language.md`
+7. **Chinese journals**: 社会学研究 | 社会 — when `WRITING_LANG=zh`, use `references/zh/journal-profiles-zh.md` instead of ASR/AJS tables
 
 **No-journal mode:** If no target journal is specified or inferrable, skip journal-specific formatting rules, word limits, and section conventions. Use the word budget from arguments if provided. Write in general academic prose.
 
@@ -113,6 +115,18 @@ HALTMSG
     exit 1
   fi
 fi
+```
+
+### 0a-lang. Resolve writing language
+
+```bash
+SKILL_DIR="${SCHOLAR_SKILL_DIR:-.}/.claude/skills"
+# ARGUMENTS must be set from $ARGUMENTS by the host before this block
+eval "$(cat "$SKILL_DIR/_shared/writing-language.md" | sed -n '/^```bash/,/^```/p' | sed '1d;$d')"
+bash "${SCHOLAR_SKILL_DIR:-.}/scripts/gates/emit-trace.sh" --skill scholar-write --step "language_resolve" \
+  --reasoning "Select en vs zh writing bypass" \
+  --action "writing-language.md ARGUMENTS" \
+  --observation "WRITING_LANG=${WRITING_LANG} source=${WRITING_LANG_SOURCE}" --status ok
 ```
 
 ### 0b. Load Writing Protocol
@@ -210,7 +224,24 @@ For each flagged claim, require one of:
 
 ## Step 2: Load Section-Specific Standards and Apply
 
-Load the section templates and writing guidance for the target section:
+Load the section templates and writing guidance for the target section.
+
+If `WRITING_LANG=zh`:
+
+```bash
+SKILL_DIR="${SCHOLAR_SKILL_DIR:-.}/.claude/skills"
+ZH_STD="$SKILL_DIR/scholar-write/references/zh/section-standards-zh.md"
+ZH_JOUR="$SKILL_DIR/scholar-write/references/zh/journal-profiles-zh.md"
+ZH_PROSE="$SKILL_DIR/scholar-write/references/zh/prose-rules-zh.md"
+ZH_CITE="$SKILL_DIR/scholar-write/references/zh/citation-display-zh.md"
+for F in "$ZH_STD" "$ZH_JOUR" "$ZH_PROSE" "$ZH_CITE"; do
+  if [ -f "$F" ]; then cat "$F"; else echo "[writing-language] zh_asset_missing: $F — falling back where applicable"; fi
+done
+```
+
+Use Chinese section names and journal profiles. Ignore the English ASR/AJS length table in Step 1. Apply `citation-display-zh.md` for in-text citations and reference-list formatting (default: 《社会学研究》体例). Do **not** change the citation pool / verification subsystem.
+
+If `WRITING_LANG=en` (default):
 
 ```bash
 SKILL_DIR="${SCHOLAR_SKILL_DIR:-.}/.claude/skills/scholar-write/references"
@@ -223,7 +254,19 @@ Jump to the relevant section (Introduction, Theory, Data and Methods, Results, D
 
 ## Steps 3–5b: Style, Production, Verification, and Review
 
-Load the style guide, section production instructions, citation verification, table/figure audit, multi-agent review panel, and verification gate:
+Load the style guide, section production instructions, citation verification, table/figure audit, multi-agent review panel, and verification gate.
+
+If `WRITING_LANG=zh`:
+
+- **Step 3**: Apply style and tone rules from `prose-rules-zh.md` (loaded in Step 2), including §4 翻译腔/欧化句约束. Format all in-text citations and any reference list per `citation-display-zh.md` (《社会学研究》默认). Do **not** apply the English em-dash overuse rule or English passive-voice checklists to Chinese text.
+- **Step 4**: Produce the section draft with citation source log (Chinese academic prose for 社会学研究/社会; 夹注体例见 `citation-display-zh.md`)
+- **Step 4.5**: Post-draft citation verification (MANDATORY) — unchanged for both languages
+- **Step 4.6**: Structured reflection diagnostics (word count, citation density, hedging calibration, H-to-Result alignment, structural balance) with self-revision pass if action items found
+- **Step 4.7**: Table and figure placement audit
+- **Step 5**: Multi-agent internal review panel — score **Chinese readability** and **argument completeness** for target journals (社会学研究, 社会); do **not** apply English em-dash / passive-voice review criteria to Chinese prose. Use the same 5-reviewer → scorecard → reviser → accept workflow.
+- **Step 5b**: Verification gate (conditional, if analysis outputs exist)
+
+If `WRITING_LANG=en` (default):
 
 ```bash
 SKILL_DIR="${SCHOLAR_SKILL_DIR:-.}/.claude/skills/scholar-write/references"
