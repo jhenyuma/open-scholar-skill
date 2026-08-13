@@ -19,7 +19,7 @@ def git(repo: Path, *args: str) -> str:
     )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or "git command failed")
-    return result.stdout.strip()
+    return result.stdout.rstrip()
 
 
 def chinese_ratio(text: str) -> float:
@@ -75,9 +75,10 @@ def main() -> int:
         if metadata.get("coverage", {}).get("complete") is not False:
             failures.append("preview release 必须明确标记 coverage.complete=false")
 
+    status_output = git(target, "status", "--porcelain=v1", "--untracked-files=all")
     actual_changes = {
         line[3:]
-        for line in git(target, "status", "--porcelain").splitlines()
+        for line in status_output.splitlines()
         if len(line) >= 4
     }
     unexpected = sorted(actual_changes - expected_changes)
