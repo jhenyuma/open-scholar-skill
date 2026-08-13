@@ -5,18 +5,18 @@
   "upstream": {
     "remote": "upstream",
     "ref": "upstream/main",
-    "base_commit": "7896e5e9303d3156050d26a683a11041cc1f7608"
+    "base_commit": "3fba05469bf7f2fecf38c939126733b49037ba09"
   },
   "coverage": {
     "localized_skills": 2,
-    "upstream_skills_at_base": 34,
+    "upstream_skills_at_base": 36,
     "complete": false
   },
   "skills": [
     {
       "name": "scholar-write",
       "upstream_path": ".claude/skills/scholar-write/SKILL.md",
-      "upstream_blob": "87d76b43eafabfa1d9a7418c1c0179b67b3c4c32",
+      "upstream_blob": "d0f9ee8f6548f2f3c37ed9d797a84a395d1bc662",
       "locale_path": "locales/zh-CN/skills/scholar-write/SKILL.md",
       "release_path": ".claude/skills/scholar-write/SKILL.md",
       "status": "preview"

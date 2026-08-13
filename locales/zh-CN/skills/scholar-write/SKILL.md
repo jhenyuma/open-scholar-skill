@@ -58,6 +58,8 @@ bash "${SCHOLAR_SKILL_DIR:-.}/scripts/gates/emit-trace.sh" --skill scholar-write
 3. 若缺少写作所必需的结果或文献，明确列出缺口，不得用常识补写。
 4. 中文引用展示读取 `references/zh/citation-display-zh.md`；展示规则不能替代文献核验。
 
+如项目已构建 `scholar-rag` 索引，应从用户自己的文献库检索与待写断言或子议题直接相关的原文段落，而不是依赖模型记忆。可调用 MCP 工具 `rag_search("<断言或子议题>", k=6, hybrid=true)` 或 `query.py` 命令行接口，并依据带页码锚点的检索结果准确表述、避免夸大。`scholar-rag` 只提供证据文本，不能产生新的引文记录；正文中的每条引文仍须来自已核实引用池，书目信息仍由 `/scholar-citation` 管理。可用 `/scholar-rag status` 确认索引是否存在。
+
 ## 第二步：选择写作规范
 
 按需读取：
