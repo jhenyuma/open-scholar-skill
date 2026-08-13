@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "locale": "zh-CN",
+  "release_status": "preview",
+  "upstream": {
+    "remote": "upstream",
+    "ref": "upstream/main",
+    "base_commit": "7896e5e9303d3156050d26a683a11041cc1f7608"
+  },
+  "coverage": {
+    "localized_skills": 2,
+    "upstream_skills_at_base": 34,
+    "complete": false
+  },
+  "skills": [
+    {
+      "name": "scholar-write",
+      "upstream_path": ".claude/skills/scholar-write/SKILL.md",
+      "upstream_blob": "87d76b43eafabfa1d9a7418c1c0179b67b3c4c32",
+      "locale_path": "locales/zh-CN/skills/scholar-write/SKILL.md",
+      "release_path": ".claude/skills/scholar-write/SKILL.md",
+      "status": "preview"
+    },
+    {
+      "name": "scholar-polish",
+      "upstream_path": ".claude/skills/scholar-polish/SKILL.md",
+      "upstream_blob": "20f0f558b88ed95b882ab142fc4008211e7359e9",
+      "locale_path": "locales/zh-CN/skills/scholar-polish/SKILL.md",
+      "release_path": ".claude/skills/scholar-polish/SKILL.md",
+      "status": "preview"
+    }
+  ],
+  "additions": [
+    {
+      "source": "locales/zh-CN/additions/writing-context-zh.md",
+      "release_path": ".claude/skills/_shared/writing-context-zh.md"
+    },
+    {
+      "source": "locales/zh-CN/additions/production-integrity-zh.md",
+      "release_path": ".claude/skills/scholar-write/references/zh/production-integrity-zh.md"
+    },
+    {
+      "source": "locales/zh-CN/additions/prose-rules-zh.md",
+      "release_path": ".claude/skills/scholar-write/references/zh/prose-rules-zh.md"
+    },
+    {
+      "source": "locales/zh-CN/additions/section-standards-zh.md",
+      "release_path": ".claude/skills/scholar-write/references/zh/section-standards-zh.md"
+    },
+    {
+      "source": "locales/zh-CN/additions/journal-profiles-zh.md",
+      "release_path": ".claude/skills/scholar-write/references/zh/journal-profiles-zh.md"
+    },
+    {
+      "source": "locales/zh-CN/additions/review-panel-zh.md",
+      "release_path": ".claude/skills/scholar-write/references/zh/review-panel-zh.md"
+    },
+    {
+      "source": "locales/zh-CN/additions/polish-catalog-zh.md",
+      "release_path": ".claude/skills/scholar-write/references/zh/polish-catalog-zh.md"
+    },
+    {
+      "source": "locales/zh-CN/additions/citation-display-zh.md",
+      "release_path": ".claude/skills/scholar-write/references/zh/citation-display-zh.md"
+    }
+  ]
+}
