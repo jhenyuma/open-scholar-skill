@@ -23,6 +23,17 @@ user-invocable: true
 - `references/zh/production-integrity-zh.md`
 - `references/zh/prose-rules-zh.md`
 
+## 过程追踪
+
+沿用上游 RAO 追踪契约。每个重要决定、工具调用和 gate 结果均写入追踪文件；追踪记录只能包含汇总指标、判断和文件引用，不得写入原始数据行、长篇原文或个人身份信息。
+
+```bash
+OUTPUT_ROOT="${OUTPUT_ROOT:-output}"
+bash "${SCHOLAR_SKILL_DIR:-.}/scripts/gates/emit-trace.sh" --skill scholar-write --step "<步骤>" \
+  --reasoning "<为什么这样做>" --action "<执行了什么>" \
+  --observation "<结果、指标或文件引用>" --status ok
+```
+
 ## 参数解析
 
 识别以下信息：
@@ -100,6 +111,13 @@ user-invocable: true
 
 任何引用、数字或证据完整性问题均先修正，再进入语言评审。
 
+工具可用时运行上游确定性 gate：
+
+```bash
+bash "${SCHOLAR_SKILL_DIR:-.}/scripts/gates/verify-citations.sh" "[文稿路径]"
+bash "${SCHOLAR_SKILL_DIR:-.}/scripts/gates/verify-claims.sh" "[文稿路径]"
+```
+
 ## 第六步：中文内部评审
 
 完整读取 `references/zh/review-panel-zh.md`，执行独立评审、证据化评分和修订。硬门槛失败不能由“语言流畅”抵消。
@@ -127,6 +145,16 @@ user-invocable: true
 
 ```text
 稿件语言、目标期刊、文章/方法类型、研究设计、篇幅单位、引用核验结果、事实保持结果、中文评审分数、使用的 profile 版本
+```
+
+保存完成后渲染并检查追踪覆盖：
+
+```bash
+OUTPUT_ROOT="${OUTPUT_ROOT:-output}"
+bash "${SCHOLAR_SKILL_DIR:-.}/scripts/gates/render-trace.sh" \
+  "${OUTPUT_ROOT}/logs/trace-scholar-write-$(date +%Y-%m-%d).ndjson"
+bash "${SCHOLAR_SKILL_DIR:-.}/scripts/gates/trace-coverage-check.sh" \
+  "${OUTPUT_ROOT}" --skill scholar-write
 ```
 
 ## 质量清单

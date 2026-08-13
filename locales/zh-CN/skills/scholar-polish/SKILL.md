@@ -25,6 +25,17 @@ user-invocable: true
 - `../scholar-write/references/zh/prose-rules-zh.md`
 - `../scholar-write/references/zh/polish-catalog-zh.md`
 
+## 过程追踪
+
+沿用上游 RAO 契约，记录重要诊断、修改和复核结果。追踪文件只记录指标、判断和文件引用，不写原始数据或大段文稿。
+
+```bash
+OUTPUT_ROOT="${OUTPUT_ROOT:-output}"
+bash "${SCHOLAR_SKILL_DIR:-.}/scripts/gates/emit-trace.sh" --skill scholar-polish --step "<步骤>" \
+  --reasoning "<为什么这样做>" --action "<执行了什么>" \
+  --observation "<结果、指标或文件引用>" --status ok
+```
+
 ## 参数与模式
 
 - `scan`：只诊断，不改写；
@@ -108,6 +119,16 @@ user-invocable: true
 - 工具可用时生成 DOCX、TeX 和 PDF。
 
 日志列出每项修改的原文、改文、问题类型和理由，并记录锚点复核结果。投稿正文不得保留内部修改标签。
+
+保存路径必须先通过上游 `scripts/gates/version-check.sh` 解析，禁止覆盖既有版本。完成后渲染并检查追踪覆盖：
+
+```bash
+OUTPUT_ROOT="${OUTPUT_ROOT:-output}"
+bash "${SCHOLAR_SKILL_DIR:-.}/scripts/gates/render-trace.sh" \
+  "${OUTPUT_ROOT}/logs/trace-scholar-polish-$(date +%Y-%m-%d).ndjson"
+bash "${SCHOLAR_SKILL_DIR:-.}/scripts/gates/trace-coverage-check.sh" \
+  "${OUTPUT_ROOT}" --skill scholar-polish
+```
 
 ## 质量清单
 
